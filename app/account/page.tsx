@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { AppHide, ManagePlanNote } from "@/components/app-mode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
+import { unblockFromForm } from "@/app/actions/blocks";
+import { agreeToTerms } from "@/app/actions/profile";
+import { DeleteAccount } from "@/components/delete-account";
+import { TermsCheckbox } from "@/components/terms-checkbox";
 import { BillingCard } from "@/components/billing-card";
 import { Epa608Upload } from "@/components/epa608-upload";
 import { LaunchBanner } from "@/components/launch-banner";
@@ -36,6 +41,14 @@ async function Account({ searchParams }: { searchParams: Promise<{ welcome?: str
     .limit(1);
   const latestCert = certs?.[0];
 
+  // Migration 0012 columns/functions: tolerate them missing.
+  const [{ data: terms, error: termsError }, { data: blockedRows }] = await Promise.all([
+    supabase.from("profiles").select("terms_agreed_at").eq("id", user.id).maybeSingle(),
+    supabase.rpc("my_blocked_users"),
+  ]);
+  const needsTerms = !termsError && !terms?.terms_agreed_at;
+  const blocked = (blockedRows ?? []) as { id: string; name: string; created_at: string }[];
+
   return (
     <>
       {welcome && (
@@ -47,9 +60,20 @@ async function Account({ searchParams }: { searchParams: Promise<{ welcome?: str
         </div>
       )}
 
+      {needsTerms && (
+        <form action={agreeToTerms} className="mb-6 flex flex-col gap-3 rounded-lg border-2 border-primary p-4">
+          <p className="font-bold">Please agree to our Terms to keep using Partsaur.</p>
+          <TermsCheckbox />
+          <Button type="submit" size="xl">I agree</Button>
+        </form>
+      )}
+
       <LaunchBanner className="mb-6" />
-      <LaunchPassCard profile={profile} business={business} />
-      <BillingCard profile={profile} business={business} email={user.email ?? ""} billing={billing} />
+      <AppHide>
+        <LaunchPassCard profile={profile} business={business} />
+        <BillingCard profile={profile} business={business} email={user.email ?? ""} billing={billing} />
+      </AppHide>
+      <ManagePlanNote className="mb-6" />
       <ReferralCard code={profile.referral_code} />
 
       <div className="mb-8 grid grid-cols-2 gap-2">
@@ -84,11 +108,39 @@ async function Account({ searchParams }: { searchParams: Promise<{ welcome?: str
         )}
       </section>
 
+      <section id="blocked" className="mt-10 scroll-mt-20 border-t pt-6">
+        <h2 className="mb-2 text-xl font-bold">Blocked people</h2>
+        {blocked.length === 0 ? (
+          <p className="text-muted-foreground">
+            You haven&apos;t blocked anyone. To block someone, open a message thread or one of their listings and tap Block.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {blocked.map((b) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 rounded-lg border-2 p-3">
+                <span className="font-semibold">{b.name || "Someone"}</span>
+                <form action={unblockFromForm}>
+                  <input type="hidden" name="user_id" value={b.id} />
+                  <Button type="submit" variant="outline" className="h-11">Unblock</Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <form action={signOut} className="mt-10 border-t pt-6">
         <Button type="submit" variant="outline" size="xl" className="w-full">
           Sign out
         </Button>
       </form>
+
+      <section id="delete" className="mt-10 scroll-mt-20 border-t pt-6">
+        <DeleteAccount hasPlan={Boolean(business && business.plan !== "free" && business.subscription_status && business.subscription_status !== "canceled")} />
+        <p className="mt-2 text-center text-sm text-muted-foreground">
+          <Link href="/delete-account" className="underline">What gets deleted</Link>
+        </p>
+      </section>
     </>
   );
 }

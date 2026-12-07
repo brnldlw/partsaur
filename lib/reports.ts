@@ -1,3 +1,5 @@
+export type ReportKind = "listing" | "message" | "user";
+
 export const REPORT_REASONS = [
   { value: "prohibited", label: "Prohibited item" },
   { value: "refrigerant", label: "Reclaimed or unverified refrigerant" },
@@ -7,6 +9,21 @@ export const REPORT_REASONS = [
   { value: "other", label: "Something else" },
 ] as const;
 
+/** For messages and people. */
+export const CONDUCT_REASONS = [
+  { value: "harassment", label: "Harassment, threats, or abusive language" },
+  { value: "scam", label: "Scam or fraud" },
+  { value: "spam", label: "Spam" },
+  { value: "prohibited", label: "Selling prohibited or illegal items" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export function reasonsFor(kind: ReportKind): readonly { value: string; label: string }[] {
+  return kind === "listing" ? REPORT_REASONS : CONDUCT_REASONS;
+}
+
+const ALL_REASONS = [...REPORT_REASONS, ...CONDUCT_REASONS];
+
 export function reportReasonLabel(value: string) {
-  return REPORT_REASONS.find((r) => r.value === value)?.label ?? value;
+  return ALL_REASONS.find((r) => r.value === value)?.label ?? value;
 }

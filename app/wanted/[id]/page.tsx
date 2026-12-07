@@ -8,6 +8,8 @@ import { HaveItButton } from "@/components/have-it-button";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/categories";
 import { tradeLabel } from "@/lib/trades";
+import { BlockButton } from "@/components/block-button";
+import { getBlockedIds } from "@/lib/blocks";
 import { getAccount } from "@/lib/profile";
 import { resolveLocation } from "@/lib/search";
 import { isStripeEnabled } from "@/lib/stripe";
@@ -91,7 +93,7 @@ async function OwnerPanel({ wantedId, status, boostedUntil }: { wantedId: string
               <Zap className="size-4" /> Boosted until {new Date(boostedUntil!).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}
             </p>
           ) : isStripeEnabled() ? (
-            <form action={startBoostCheckout}>
+            <form action={startBoostCheckout} className="app-hide">
               <input type="hidden" name="id" value={wantedId} />
               <Button type="submit" size="xl" variant="outline" className="w-full">
                 <Zap /> Urgent Boost — $9 · double the radius, pinned 72 hrs
@@ -148,6 +150,9 @@ async function WantedView({ params, searchParams }: Params) {
   const w = own ?? pub!;
   const isOwner = Boolean(own);
   const isBoosted = own ? Boolean(own.boosted_until && Date.parse(own.boosted_until) > Date.now()) : pub!.boosted;
+  if (!isOwner && pub && (await getBlockedIds(user?.id)).has(pub.requester_id)) {
+    return <BlockButton userId={pub.requester_id} name={pub.requester_name || "this person"} blocked />;
+  }
 
   return (
     <div className="flex flex-col gap-5">

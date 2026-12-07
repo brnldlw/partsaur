@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft } from "lucide-react";
+import { BlockButton } from "@/components/block-button";
 import { MessageThread } from "@/components/message-thread";
+import { ReportButton } from "@/components/report-button";
+import { getBlockedIds, isBlockedPair } from "@/lib/blocks";
 import { conversationTitle, getConversations } from "@/lib/conversations";
 import { photoUrl } from "@/lib/listings";
 import { getAccount } from "@/lib/profile";
@@ -24,6 +27,8 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
   if (!conv) notFound();
 
   const supabase = await createClient();
+  const [blockedIds, blockedPair] = await Promise.all([getBlockedIds(user.id), isBlockedPair(user.id, conv.other_id)]);
+  const iBlocked = blockedIds.has(conv.other_id);
   const { data: messages } = await supabase
     .from("messages")
     .select("id, body, created_at, sender_id")
@@ -58,7 +63,12 @@ async function Thread({ params }: { params: Promise<{ id: string }> }) {
         otherName={conv.other_name}
         initial={messages ?? []}
         placeholder={conv.i_am === "buyer" && !messages?.length ? "Is this still available?" : "Write a message…"}
+        blocked={blockedPair}
       />
+      <div className="mb-8 mt-2 flex flex-col gap-1 border-t pt-4">
+        <BlockButton userId={conv.other_id} name={conv.other_name} blocked={iBlocked} />
+        {!iBlocked && <ReportButton kind="user" targetId={conv.other_id} signedIn />}
+      </div>
     </>
   );
 }

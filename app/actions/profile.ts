@@ -40,6 +40,10 @@ export async function saveProfile(
   if (!TRADES.some((t) => t.value === trade)) return { ok: false, error: "Pick a trade." };
   if (!ROLES.some((r) => r.value === role)) return { ok: false, error: "Pick your role." };
   if (!/^\d{5}$/.test(zip)) return { ok: false, error: "Zip code should be 5 digits." };
+  const agreed = formData.get("agree_terms") === "on";
+  if (mode === "onboarding" && !agreed) {
+    return { ok: false, error: "Check the box to agree to the Terms before you continue." };
+  }
 
   const isBusiness = role !== "tech";
   const businessName = get("business_name");
@@ -106,6 +110,7 @@ export async function saveProfile(
     ? await supabase.from("profiles").update(profile).eq("id", user.id)
     : await supabase.from("profiles").insert({ ...profile, id: user.id });
   if (error) return fail("profile save", error.message);
+  if (agreed) await recordTermsAgreement(user.id);
 
   // Brand-new account: credit whoever shared their partsaur.com/r/CODE link.
   if (!existing) {
@@ -120,6 +125,27 @@ export async function saveProfile(
 
   if (mode === "onboarding") redirect("/account?welcome=1");
   return { ok: true };
+}
+
+/** terms_agreed_at isn't user-writable (so it can't be backdated); set it with the server key. */
+async function recordTermsAgreement(userId: string) {
+  const { error } = await createAdminClient()
+    .from("profiles")
+    .update({ terms_agreed_at: new Date().toISOString() })
+    .eq("id", userId)
+    .is("terms_agreed_at", null);
+  if (error) console.error("terms agreement save failed:", error.message);
+}
+
+/** Existing users who signed up before the checkbox: one-tap agree from Account. */
+export async function agreeToTerms(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/account");
+  if (formData.get("agree_terms") === "on") await recordTermsAgreement(user.id);
+  redirect("/account");
 }
 
 /** referred_by isn't user-writable, so this runs with the server key. */

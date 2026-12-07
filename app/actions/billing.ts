@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isAppRequest } from "@/lib/app-mode-server";
 import { ACTIVE_STATUSES, MAX_BRANCHES, PAID_PLAN_CONFIG, isPaidPlan } from "@/lib/billing";
 import { getSpotsLeft } from "@/lib/founding-spots";
 import { isFoundingPlan } from "@/lib/founding";
@@ -14,6 +15,7 @@ const HOLD_MINUTES = 30; // Stripe's shortest checkout expiry
 
 export async function startPlanCheckout(formData: FormData) {
   const plan = formData.get("plan");
+  if (await isAppRequest()) redirect("/account"); // no purchases inside the phone app
   if (!isPaidPlan(plan) || !isStripeEnabled()) redirect("/pricing");
 
   const { user, profile, business } = await getAccount();
@@ -80,7 +82,7 @@ export async function startPlanCheckout(formData: FormData) {
 export async function openBillingPortal() {
   const { user, business } = await getAccount();
   if (!user) redirect("/login?next=/account");
-  if (!business || !isStripeEnabled()) redirect("/account");
+  if (!business || !isStripeEnabled() || (await isAppRequest())) redirect("/account");
 
   const { data: b } = await createAdminClient()
     .from("businesses")

@@ -74,8 +74,10 @@ async function Listings({ searchParams }: { searchParams: Promise<{ error?: stri
       {saved && <p role="status" className="mb-4 rounded-lg border-2 border-primary bg-primary/10 p-3 font-semibold">Saved.</p>}
       {error === "limit" && (
         <p role="alert" className="mb-4 rounded-lg border-2 border-destructive p-3">
-          You&apos;re at {allowance.limit} active listings. Mark one sold or remove one first —{" "}
-          <Link href="/pricing" className="font-semibold underline">or go unlimited</Link>.
+          You&apos;re at {allowance.limit} active listings. Mark one sold or remove one first
+          <span className="app-hide">
+            {" "}— <Link href="/pricing" className="font-semibold underline">or go unlimited</Link>
+          </span>.
         </p>
       )}
       {error === "moderated" && <p role="alert" className="mb-4 font-medium text-destructive">That listing is under review by Partsaur and can&apos;t be changed.</p>}

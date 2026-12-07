@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { MapPin, Package, Truck } from "lucide-react";
+import { BlockButton } from "@/components/block-button";
 import { ContactSeller } from "@/components/contact-seller";
 import { FoundingSellerBadge } from "@/components/founding-seller-badge";
 import { ReportButton } from "@/components/report-button";
 import { Button } from "@/components/ui/button";
+import { getBlockedIds } from "@/lib/blocks";
 import { categoryLabel, conditionLabel } from "@/lib/categories";
 import { milesBetween } from "@/lib/geo";
 import { formatPrice, listingTag, photoUrl } from "@/lib/listings";
@@ -86,6 +88,8 @@ async function ViewerPanel({
 }) {
   const [{ user, profile }, { new: isNew, contact }] = await Promise.all([getAccount(), searchParams]);
   const isOwner = user?.id === listing.seller_id;
+  const iBlocked = !isOwner && (await getBlockedIds(user?.id)).has(listing.seller_id);
+  const sellerFirst = listing.seller_name.split(" ")[0] || "this seller";
 
   let miles: number | null = null;
   if (profile && listing.lat != null && listing.lng != null) {
@@ -106,7 +110,9 @@ async function ViewerPanel({
         <MapPin className="size-4" />
         {miles != null ? `About ${Math.max(1, Math.round(miles))} mi away` : `Near ${listing.zip}`}
       </p>
-      {listing.status === "sold" ? (
+      {iBlocked ? (
+        <BlockButton userId={listing.seller_id} name={sellerFirst} blocked />
+      ) : listing.status === "sold" ? (
         <p className="rounded-lg bg-muted p-4 text-center font-bold">Sold</p>
       ) : isOwner ? (
         <div className="grid grid-cols-2 gap-2">
@@ -116,7 +122,8 @@ async function ViewerPanel({
       ) : (
         <ContactSeller listingId={listing.id} listingTitle={listing.title} signedIn={Boolean(user)} error={contact} />
       )}
-      {!isOwner && <ReportButton listingId={listing.id} signedIn={Boolean(user)} />}
+      {!isOwner && !iBlocked && <ReportButton listingId={listing.id} signedIn={Boolean(user)} />}
+      {!isOwner && !iBlocked && user && profile && <BlockButton userId={listing.seller_id} name={sellerFirst} blocked={false} />}
     </div>
   );
 }

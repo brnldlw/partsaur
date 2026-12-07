@@ -8,6 +8,7 @@ import { NotifyForm } from "@/components/notify-form";
 import { ResultsMap } from "@/components/results-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getBlockedIds, hideBlockedListings } from "@/lib/blocks";
 import { getAccount } from "@/lib/profile";
 import { categoriesFor, LIVE_TRADES, tradeLabel } from "@/lib/trades";
 import {
@@ -50,7 +51,7 @@ async function Results({ searchParams }: { searchParams: Promise<SearchQuery> })
   const page = Math.max(1, Number(query.page) || 1);
   const usingGps = Boolean(query.lat && query.lng && !query.zip);
 
-  const { hits, total } = await searchListings({
+  const found = await searchListings({
     q,
     location,
     radius,
@@ -59,6 +60,9 @@ async function Results({ searchParams }: { searchParams: Promise<SearchQuery> })
     condition,
     limit: view === "map" ? MAP_LIMIT : PAGE_SIZE * page,
   });
+  const blocked = await getBlockedIds(user?.id);
+  const hits = await hideBlockedListings(found.hits, blocked);
+  const total = found.total - (found.hits.length - hits.length);
 
   return (
     <>

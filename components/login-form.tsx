@@ -6,6 +6,8 @@ import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { reviewerSignIn } from "@/app/actions/auth";
+import { isReviewEmail } from "@/lib/review";
 import { createClient } from "@/lib/supabase/client";
 
 export function LoginForm({
@@ -24,12 +26,19 @@ export function LoginForm({
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reviewer, setReviewer] = useState(false);
 
   const redirectTo = () =>
     `${window.location.origin}/auth/confirm?next=${encodeURIComponent(next)}`;
 
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
+    // App review account: no email — go straight to the fixed code.
+    if (isReviewEmail(email)) {
+      setReviewer(true);
+      setSent(true);
+      return;
+    }
     setPending(true);
     setError(null);
     const { error } = await createClient().auth.signInWithOtp({
@@ -56,6 +65,17 @@ export function LoginForm({
     e.preventDefault();
     setPending(true);
     setError(null);
+    if (reviewer) {
+      const res = await reviewerSignIn(email, code);
+      if (!res.ok) {
+        setPending(false);
+        setError(res.error ?? "That code didn't work.");
+        return;
+      }
+      router.replace(next);
+      router.refresh();
+      return;
+    }
     const { error } = await createClient().auth.verifyOtp({
       email: email.trim(),
       token: code.trim(),
@@ -82,6 +102,12 @@ export function LoginForm({
   if (sent) {
     return (
       <div className="flex flex-col gap-5">
+        {reviewer ? (
+          <div className="rounded-lg border-2 border-primary bg-primary/10 p-4">
+            <p className="text-lg font-bold">Enter your sign-in code</p>
+            <p className="text-muted-foreground">Use the code provided with your review notes.</p>
+          </div>
+        ) : (
         <div className="flex items-start gap-3 rounded-lg border-2 border-primary bg-primary/10 p-4">
           <MailCheck className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
           <div>
@@ -92,17 +118,19 @@ export function LoginForm({
             </p>
           </div>
         </div>
+        )}
         <form onSubmit={verifyCode} className="flex flex-col gap-3">
           <Label htmlFor="code" className="font-semibold">Login code</Label>
           <Input
             id="code"
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            inputMode="numeric"
+            onChange={(e) => setCode(reviewer ? e.target.value : e.target.value.replace(/\D/g, ""))}
+            inputMode={reviewer ? "text" : "numeric"}
             autoComplete="one-time-code"
-            maxLength={10}
-            placeholder="123456"
-            className="h-12 text-center text-2xl tracking-[0.3em]"
+            autoCapitalize="off"
+            maxLength={reviewer ? 64 : 10}
+            placeholder={reviewer ? "" : "123456"}
+            className={reviewer ? "h-12 text-center text-lg" : "h-12 text-center text-2xl tracking-[0.3em]"}
             required
           />
           {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
@@ -114,6 +142,7 @@ export function LoginForm({
           type="button"
           onClick={() => {
             setSent(false);
+            setReviewer(false);
             setCode("");
             setError(null);
           }}

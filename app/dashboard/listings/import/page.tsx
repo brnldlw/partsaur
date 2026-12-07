@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppHide, ManagePlanNote } from "@/components/app-mode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -23,9 +24,10 @@ async function Import() {
         <p className="text-lg font-bold">Bulk upload is a Founding Shop feature.</p>
         <p className="text-muted-foreground">
           Upload your whole dead-stock list from a spreadsheet at once. Included with Founding Shop
-          ($19/mo, locked for life) and Supply House plans.
+          and Supply House plans.
         </p>
-        <Button asChild size="xl"><Link href="/pricing">See plans</Link></Button>
+        <AppHide><Button asChild size="xl" className="w-full"><Link href="/pricing">See plans</Link></Button></AppHide>
+        <ManagePlanNote />
       </div>
     );
   }

@@ -5,7 +5,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Store } from "lucide-react";
 import { FoundingSellerBadge } from "@/components/founding-seller-badge";
 import { ListingCard } from "@/components/listing-card";
+import { getBlockedIds, hideBlockedListings } from "@/lib/blocks";
 import { BUSINESS_TYPES } from "@/lib/plans";
+import { getAccount } from "@/lib/profile";
 import type { SearchHit } from "@/lib/search";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -66,7 +68,9 @@ async function Shop({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getStorefront(slug);
   if (!data) notFound();
-  const { shop, hits } = data;
+  const { shop } = data;
+  const { user } = await getAccount();
+  const hits = await hideBlockedListings(data.hits, await getBlockedIds(user?.id));
   const typeLabel = BUSINESS_TYPES.find((t) => t.value === shop.type)?.label;
 
   return (

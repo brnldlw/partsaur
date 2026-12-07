@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { BUSINESS_TYPES, type BusinessType } from "@/lib/plans";
 import type { Business, Profile } from "@/lib/profile";
 import { ROLES, TRADES, type Role, type Trade } from "@/lib/site";
+import { TermsCheckbox } from "@/components/terms-checkbox";
 
 const DEFAULT_BUSINESS_TYPE: Record<Role, BusinessType> = {
   tech: "contractor",
@@ -193,6 +194,8 @@ export function ProfileForm({
           />
         </section>
       )}
+
+      {mode === "onboarding" && <TermsCheckbox />}
 
       {state.error && <p role="alert" className="font-medium text-destructive">{state.error}</p>}
       {state.ok && <p role="status" className="font-medium text-primary">Saved.</p>}

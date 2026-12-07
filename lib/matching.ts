@@ -78,6 +78,16 @@ async function recordMatch(row: {
   return data?.[0] ?? null;
 }
 
+/** Either person blocked the other (server key; tolerant of migration 0012 not run yet). */
+async function blockedPair(a: string, b: string) {
+  const { data, error } = await createAdminClient()
+    .from("user_blocks")
+    .select("blocker_id")
+    .or(`and(blocker_id.eq.${a},blocked_id.eq.${b}),and(blocker_id.eq.${b},blocked_id.eq.${a})`)
+    .limit(1);
+  return !error && Boolean(data?.length);
+}
+
 async function markNotified(matchId: string) {
   await createAdminClient().from("matches").update({ notified_at: new Date().toISOString() }).eq("id", matchId);
 }
@@ -96,6 +106,7 @@ export async function runWantedMatching(wantedId: string) {
     .sort((a, b) => Number(b.paid) - Number(a.paid) || a.miles - b.miles);
 
   for (const m of exactRows) {
+    if (await blockedPair(wanted.requester_id, m.seller_id)) continue;
     const match = await recordMatch({ wanted_id: wantedId, seller_id: m.seller_id, listing_id: m.listing_id, match_type: "exact", miles: m.miles });
     if (!match) continue;
     const seller = await getPerson(m.seller_id);
@@ -125,6 +136,7 @@ export async function runWantedMatching(wantedId: string) {
   let pinged = 0;
   for (const m of (likely ?? []) as { seller_id: string; miles: number; paid: boolean }[]) {
     if (pinged >= LIKELY_PINGS_PER_REQUEST) break;
+    if (await blockedPair(wanted.requester_id, m.seller_id)) continue;
     const cap = m.paid ? LIKELY_PINGS_PER_DAY.paid : LIKELY_PINGS_PER_DAY.free;
     if ((await emailsSentSince(24, { kind: "likely_match", userId: m.seller_id })) >= cap) continue;
 
@@ -170,6 +182,7 @@ export async function runListingMatching(listingId: string) {
 
   const { data: wanted } = await admin.rpc("listing_wanted_matches", { p_listing_id: listingId });
   for (const w of (wanted ?? []) as { wanted_id: string; requester_id: string; miles: number }[]) {
+    if (await blockedPair(w.requester_id, listing.seller_id)) continue;
     const match = await recordMatch({ wanted_id: w.wanted_id, seller_id: listing.seller_id, listing_id: listing.id, match_type: "exact", miles: w.miles });
     if (!match) continue;
     const requester = await getPerson(w.requester_id);
@@ -230,6 +243,7 @@ export async function respondHaveIt(token: string): Promise<HaveItResult> {
   const wanted = await getWanted(match.wanted_id);
   if (!wanted) return { ok: false, reason: "not_found" };
   if (wanted.requester_id === match.seller_id) return { ok: false, reason: "own_request" };
+  if (await blockedPair(wanted.requester_id, match.seller_id)) return { ok: false, reason: "closed" };
   const [requester, seller] = await Promise.all([getPerson(wanted.requester_id), getPerson(match.seller_id)]);
   if (!requester || !seller) return { ok: false, reason: "not_found" };
   const label = wantedLabel(wanted);

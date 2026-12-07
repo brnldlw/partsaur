@@ -177,7 +177,7 @@ export default function Home() {
       </section>
 
       {/* Founding offer */}
-      <section id="founding" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-10">
+      <section id="founding" className="app-hide mx-auto max-w-5xl scroll-mt-20 px-4 py-10">
         <h2 className="text-2xl font-black sm:text-3xl">Founding members</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           The first 50 shops and first 10 supply houses lock in their price for life. Buying and

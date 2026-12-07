@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { isBlockedPair } from "@/lib/blocks";
 import { notifyNewMessage } from "@/lib/messaging";
 import { getAccount } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -43,6 +44,11 @@ export async function sendMessage(conversationId: string, rawBody: string): Prom
     .select("id, body, created_at, sender_id")
     .single();
   if (error) {
+    const { data: conv } = await supabase.from("conversations").select("buyer_id, seller_id").eq("id", conversationId).maybeSingle();
+    const other = conv && (conv.buyer_id === user.id ? conv.seller_id : conv.buyer_id);
+    if (other && (await isBlockedPair(user.id, other))) {
+      return { ok: false, error: "You can't message this person." };
+    }
     console.error("message insert failed:", error.message);
     return { ok: false, error: "Couldn't send. Check your signal and try again." };
   }

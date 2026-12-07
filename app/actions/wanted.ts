@@ -7,6 +7,7 @@ import { DEFAULT_TRADE, getTrade, isCategoryOf } from "@/lib/trades";
 import { haveItFromPage, respondHaveIt, respondNo, runWantedMatching, type HaveItResult } from "@/lib/matching";
 import { getAccount } from "@/lib/profile";
 import { SITE_URL } from "@/lib/site";
+import { isAppRequest } from "@/lib/app-mode-server";
 import { getBoostPriceId, getStripe, isStripeEnabled } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -90,7 +91,7 @@ export async function startBoostCheckout(formData: FormData) {
   const { user } = await getAccount();
   if (!user) redirect("/login");
   const id = String(formData.get("id") ?? "");
-  if (!isStripeEnabled()) redirect(`/wanted/${id}`);
+  if (!isStripeEnabled() || (await isAppRequest())) redirect(`/wanted/${id}`);
 
   const supabase = await createClient();
   const { data: wanted } = await supabase

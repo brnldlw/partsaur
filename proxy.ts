@@ -1,8 +1,21 @@
 import { updateSession } from "@/lib/supabase/proxy";
 import { type NextRequest } from "next/server";
+import { APP_COOKIE, isAppUserAgent } from "@/lib/app-mode";
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request);
+  const response = await updateSession(request);
+
+  // Remember "app mode" (inside the phone app) so server actions can see it too.
+  const flag = request.nextUrl.searchParams.get("app");
+  if (flag === "0") {
+    response.cookies.delete(APP_COOKIE);
+  } else if (
+    (flag === "1" || isAppUserAgent(request.headers.get("user-agent"))) &&
+    request.cookies.get(APP_COOKIE)?.value !== "1"
+  ) {
+    response.cookies.set(APP_COOKIE, "1", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  }
+  return response;
 }
 
 export const config = {

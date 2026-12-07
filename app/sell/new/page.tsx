@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppHide, ManagePlanNote } from "@/components/app-mode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -26,10 +27,11 @@ async function NewListing() {
         <p className="text-lg font-bold">You&apos;re at {allowance.limit} active listings.</p>
         <p className="text-muted-foreground">
           Free accounts can have {allowance.limit} active listings. Mark one sold or remove one to
-          list another — or go unlimited with a Founding Shop plan.
+          list another<span className="app-hide"> — or go unlimited with a Founding Shop plan</span>.
         </p>
         <Button asChild size="xl"><Link href="/dashboard/listings">My listings</Link></Button>
-        <Button asChild size="xl" variant="outline"><Link href="/pricing">See plans</Link></Button>
+        <AppHide><Button asChild size="xl" variant="outline" className="w-full"><Link href="/pricing">See plans</Link></Button></AppHide>
+        <ManagePlanNote />
       </div>
     );
   }

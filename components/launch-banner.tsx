@@ -21,7 +21,7 @@ export async function LaunchBanner({ className, link = true }: { className?: str
           {link && (
             <>
               {" "}
-              <Link href="/pricing#launch-pass" className="font-semibold text-primary underline-offset-4 hover:underline">
+              <Link href="/pricing#launch-pass" className="app-hide inline font-semibold text-primary underline-offset-4 hover:underline">
                 How it works
               </Link>
             </>

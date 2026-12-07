@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppHide, ManagePlanNote } from "@/components/app-mode";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
@@ -101,6 +102,9 @@ async function Banner({ searchParams }: { searchParams: Promise<{ soldout?: stri
 export default function PricingPage({ searchParams }: { searchParams: Promise<{ soldout?: string; error?: string }> }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
+      <h1 className="app-only text-3xl font-black">Plans</h1>
+      <ManagePlanNote className="mt-6" />
+      <AppHide>
       <Suspense><Banner searchParams={searchParams} /></Suspense>
       <LaunchBanner className="mb-6" link={false} />
       <h1 className="text-3xl font-black sm:text-5xl">Pricing</h1>
@@ -162,6 +166,7 @@ export default function PricingPage({ searchParams }: { searchParams: Promise<{ 
           Join the free waitlist
         </Link>
       </p>
+      </AppHide>
     </div>
   );
 }

@@ -185,3 +185,49 @@ export async function runLaunchReminders() {
     : "Outside the send windows — nothing sent.";
   redirect(`/admin/launch?ran=${encodeURIComponent(msg)}`);
 }
+
+/** Dismiss one message/user report. */
+export async function dismissReport(formData: FormData) {
+  await requireAdmin();
+  const reportId = String(formData.get("report_id") ?? "");
+  await createAdminClient()
+    .from("reports")
+    .update({ status: "dismissed", reviewed_at: new Date().toISOString() })
+    .eq("id", reportId)
+    .eq("status", "open");
+  redirect("/admin/reports");
+}
+
+/**
+ * Ban someone: they can't sign in, their listings come down, their Wanted posts close,
+ * and every open report about them is marked actioned.
+ */
+export async function banUser(formData: FormData) {
+  const me = await requireAdmin();
+  const userId = String(formData.get("user_id") ?? "");
+  if (!userId || userId === me.id) redirect("/admin/reports");
+  const admin = createAdminClient();
+
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+  if (banError) console.error("ban failed:", banError.message);
+
+  const { data: listings } = await admin
+    .from("listings")
+    .select("id, status")
+    .eq("seller_id", userId)
+    .in("status", ["active", "draft"]);
+  for (const l of listings ?? []) {
+    await admin
+      .from("listings")
+      .update({ moderation: "admin_removed", moderation_prev_status: l.status, status: "removed" })
+      .eq("id", l.id);
+    updateTag(listingTag(l.id));
+  }
+  await admin.from("wanted_requests").update({ status: "closed" }).eq("requester_id", userId).eq("status", "open");
+  await admin
+    .from("reports")
+    .update({ status: "actioned", reviewed_at: new Date().toISOString() })
+    .eq("reported_user_id", userId)
+    .eq("status", "open");
+  redirect("/admin/reports?banned=1");
+}

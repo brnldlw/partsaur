@@ -6,6 +6,7 @@ import { LocationButton } from "@/components/location-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WantedCard } from "@/components/wanted-card";
+import { getBlockedIds } from "@/lib/blocks";
 import { getAccount } from "@/lib/profile";
 import { getTrade, LIVE_TRADES } from "@/lib/trades";
 import { DEFAULT_RADIUS, RADII, parseRadius, resolveLocation, type SearchQuery } from "@/lib/search";
@@ -27,13 +28,16 @@ function href(query: SearchQuery, changes: Partial<SearchQuery>) {
 
 async function Board({ searchParams }: { searchParams: Promise<SearchQuery> }) {
   const query = await searchParams;
-  const { profile } = await getAccount();
+  const { user, profile } = await getAccount();
   const location = await resolveLocation(query, profile?.zip);
   const radius = parseRadius(query.radius);
   const q = query.q?.trim() || null;
   const usingGps = Boolean(query.lat && query.lng && !query.zip);
   const trade = getTrade(query.trade) ? query.trade! : null;
-  const { hits, total } = await searchWanted({ location, radius, q, trade });
+  const found = await searchWanted({ location, radius, q, trade });
+  const blocked = await getBlockedIds(user?.id);
+  const hits = blocked.size ? found.hits.filter((h) => !blocked.has(h.requester_id)) : found.hits;
+  const total = found.total - (found.hits.length - hits.length);
 
   return (
     <>

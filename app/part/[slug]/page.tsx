@@ -9,6 +9,7 @@ import { NotifyForm } from "@/components/notify-form";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/categories";
 import { formatPrice } from "@/lib/listings";
+import { getBlockedIds, hideBlockedListings } from "@/lib/blocks";
 import { getAccount } from "@/lib/profile";
 import { SITE_URL } from "@/lib/site";
 import { resolveLocation, searchListings, type SearchQuery } from "@/lib/search";
@@ -60,7 +61,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 async function PartListings({ part, searchParams }: { part: Part; searchParams: Promise<SearchQuery> }) {
   const [query, { user, profile }] = await Promise.all([searchParams, getAccount()]);
   const location = await resolveLocation(query, profile?.zip);
-  const { hits, total } = await searchListings({ location, radius: null, partId: part.id, limit: 50 });
+  const found = await searchListings({ location, radius: null, partId: part.id, limit: 50 });
+  const hits = await hideBlockedListings(found.hits, await getBlockedIds(user?.id));
+  const total = found.total - (found.hits.length - hits.length);
 
   const prices = hits.map((h) => h.price_cents).filter((p): p is number => p != null);
   const low = prices.length ? Math.min(...prices) : null;

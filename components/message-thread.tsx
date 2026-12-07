@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { markConversationRead, sendMessage, type SentMessage } from "@/app/actions/messages";
+import { ReportButton } from "@/components/report-button";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -20,12 +21,15 @@ export function MessageThread({
   otherName,
   initial,
   placeholder,
+  blocked = false,
 }: {
   conversationId: string;
   userId: string;
   otherName: string;
   initial: SentMessage[];
   placeholder: string;
+  /** Either person blocked the other: show history, no new messages. */
+  blocked?: boolean;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -94,12 +98,20 @@ export function MessageThread({
                 {m.body}
               </p>
               <span className="px-1 text-xs text-muted-foreground">{timeLabel(m.created_at)}</span>
+              {!mine && (
+                <ReportButton kind="message" targetId={m.id} signedIn triggerLabel="Report" className="px-1 py-1 text-xs" />
+              )}
             </li>
           );
         })}
         <div ref={bottomRef} />
       </ol>
 
+      {blocked ? (
+        <p className="sticky bottom-0 border-t bg-background py-4 text-center text-sm text-muted-foreground">
+          You can&apos;t send messages in this conversation.
+        </p>
+      ) : (
       <form onSubmit={send}
         className="sticky bottom-0 flex items-end gap-2 border-t bg-background py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <textarea
@@ -116,6 +128,7 @@ export function MessageThread({
         />
         <Button type="submit" size="xl" disabled={pending || !draft.trim()} aria-label="Send"><Send /></Button>
       </form>
+      )}
       {error && <p role="alert" className="pb-2 font-medium text-destructive">{error}</p>}
     </div>
   );

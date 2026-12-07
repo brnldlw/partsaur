@@ -55,7 +55,7 @@ export function SiteHeader() {
           <Button asChild variant="ghost" className="h-11 px-2.5 text-base sm:px-3">
             <Link href="/wanted" aria-label="Wanted board"><Megaphone className="!size-5" /><span className="hidden md:inline">Wanted</span></Link>
           </Button>
-          <Button asChild variant="ghost" className="hidden h-11 px-3 text-base md:inline-flex">
+          <Button asChild variant="ghost" className="app-hide hidden h-11 px-3 text-base md:inline-flex">
             <Link href="/pricing">Pricing</Link>
           </Button>
           <Suspense fallback={<SignInButton />}>

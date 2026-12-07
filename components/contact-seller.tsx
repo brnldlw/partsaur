@@ -13,6 +13,7 @@ const CONTACT_ERRORS: Record<string, React.ReactNode> = {
   ),
   not_available: "This listing isn't available anymore.",
   own_listing: "This is your listing.",
+  blocked: "You can't message this seller.",
   epa608_required: (
     <>
       Refrigerant sales require an approved EPA 608 certification.{" "}
