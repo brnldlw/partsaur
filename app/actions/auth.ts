@@ -1,12 +1,20 @@
 "use server";
 
 import { createHash, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isReviewEmail, REVIEW_EMAIL } from "@/lib/review";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signOut() {
+  // Stop push notifications to this phone for the account that's leaving.
+  const jar = await cookies();
+  const pushToken = jar.get("ps_push")?.value;
+  if (pushToken) {
+    await createAdminClient().from("push_tokens").delete().eq("token", pushToken);
+    jar.delete("ps_push");
+  }
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");

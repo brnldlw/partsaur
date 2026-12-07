@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { APP_MODE_SCRIPT } from "@/lib/app-mode";
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { AppBridge } from "@/components/app-bridge";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
@@ -60,6 +62,9 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <SiteFooter />
           </div>
+          <Suspense fallback={null}>
+            <AppBridge />
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

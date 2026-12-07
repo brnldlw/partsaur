@@ -7,6 +7,7 @@ import { signOut } from "@/app/actions/auth";
 import { unblockFromForm } from "@/app/actions/blocks";
 import { agreeToTerms } from "@/app/actions/profile";
 import { DeleteAccount } from "@/components/delete-account";
+import { PushSetting } from "@/components/push-setting";
 import { TermsCheckbox } from "@/components/terms-checkbox";
 import { BillingCard } from "@/components/billing-card";
 import { Epa608Upload } from "@/components/epa608-upload";
@@ -47,6 +48,8 @@ async function Account({ searchParams }: { searchParams: Promise<{ welcome?: str
     supabase.rpc("my_blocked_users"),
   ]);
   const needsTerms = !termsError && !terms?.terms_agreed_at;
+  // Migration 0013: push switch (hidden until it's run).
+  const { data: push, error: pushError } = await supabase.from("profiles").select("push_enabled").eq("id", user.id).maybeSingle();
   const blocked = (blockedRows ?? []) as { id: string; name: string; created_at: string }[];
 
   return (
@@ -107,6 +110,13 @@ async function Account({ searchParams }: { searchParams: Promise<{ welcome?: str
           </>
         )}
       </section>
+
+      {!pushError && (
+        <section id="notifications" className="mt-10 scroll-mt-20 border-t pt-6">
+          <h2 className="mb-2 text-xl font-bold">Notifications</h2>
+          <PushSetting enabled={push?.push_enabled ?? true} />
+        </section>
+      )}
 
       <section id="blocked" className="mt-10 scroll-mt-20 border-t pt-6">
         <h2 className="mb-2 text-xl font-bold">Blocked people</h2>

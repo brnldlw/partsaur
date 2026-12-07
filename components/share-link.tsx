@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { shareLink } from "@/lib/native-app";
 
 export function ShareLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
@@ -18,15 +19,11 @@ export function ShareLink({ url }: { url: string }) {
   }
 
   async function share() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Partsaur", text: "List your dead stock free on Partsaur:", url });
-        return;
-      } catch {
-        // cancelled — fall through to copy
-      }
+    const r = await shareLink({ title: "Partsaur", text: "List your dead stock free on Partsaur:", url });
+    if (r === "copied") {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
-    await copy();
   }
 
   return (

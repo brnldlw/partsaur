@@ -157,7 +157,8 @@ export function LoginForm({
   return (
     <div className="flex flex-col gap-5">
       {googleEnabled && (
-        <>
+        // Hidden in the phone app: Google blocks sign-in inside app web views.
+        <div className="app-hide flex flex-col gap-5">
           <Button type="button" size="xl" variant="outline" onClick={google}>
             <GoogleIcon />
             Continue with Google
@@ -167,7 +168,7 @@ export function LoginForm({
             or
             <div className="h-px flex-1 bg-border" />
           </div>
-        </>
+        </div>
       )}
       <form onSubmit={sendLink} className="flex flex-col gap-3">
         <Label htmlFor="email" className="font-semibold">Email</Label>

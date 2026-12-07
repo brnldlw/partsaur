@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resizeImage } from "@/lib/image-resize";
+import { isNativeApp, pickNativePhotos } from "@/lib/native-app";
 import { createClient } from "@/lib/supabase/client";
 
 export type Photo = { path: string; url: string };
@@ -31,7 +32,7 @@ export function PhotoPicker({
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleFiles(files: FileList | null) {
+  async function handleFiles(files: FileList | File[] | null) {
     if (!files?.length) return;
     setError(null);
     const room = max - photos.length;
@@ -70,6 +71,22 @@ export function PhotoPicker({
   }
 
   const full = photos.length >= max;
+
+  // Inside the phone app: use the native camera / photo library.
+  async function pick(source: "camera" | "library") {
+    if (!isNativeApp()) {
+      (source === "camera" ? cameraRef : galleryRef).current?.click();
+      return;
+    }
+    setError(null);
+    const { files, error } = await pickNativePhotos(source, source === "camera" ? 1 : max - photos.length);
+    if (error === "camera_denied") {
+      setError("Camera access is off. Turn it on in your phone's Settings → Partsaur → Camera.");
+      return;
+    }
+    if (error) setError("Couldn't get that photo. Try again.");
+    await handleFiles(files);
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -121,10 +138,10 @@ export function PhotoPicker({
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" size="xl" disabled={full} onClick={() => cameraRef.current?.click()}>
+        <Button type="button" size="xl" disabled={full} onClick={() => pick("camera")}>
           <Camera /> Take photo
         </Button>
-        <Button type="button" size="xl" variant="outline" disabled={full} onClick={() => galleryRef.current?.click()}>
+        <Button type="button" size="xl" variant="outline" disabled={full} onClick={() => pick("library")}>
           <ImagePlus /> Choose
         </Button>
       </div>

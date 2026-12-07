@@ -8,6 +8,7 @@ import { BlockButton } from "@/components/block-button";
 import { ContactSeller } from "@/components/contact-seller";
 import { FoundingSellerBadge } from "@/components/founding-seller-badge";
 import { ReportButton } from "@/components/report-button";
+import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import { getBlockedIds } from "@/lib/blocks";
 import { categoryLabel, conditionLabel } from "@/lib/categories";
@@ -251,6 +252,7 @@ async function ListingView({
           {listing.business_name && ` (${listing.seller_name})`}
         </p>
         <FoundingSellerBadge number={listing.founding_seller_number} className="self-start" />
+        <ShareButton url={`${SITE_URL}/listing/${listing.id}`} title={listing.title} text={`${listing.title} on Partsaur`} />
 
         {listing.description && (
           <div>

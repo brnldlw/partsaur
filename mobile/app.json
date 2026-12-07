@@ -1,0 +1,87 @@
+{
+  "expo": {
+    "name": "Partsaur",
+    "slug": "partsaur",
+    "owner": "brnldlw",
+    "scheme": "partsaur",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#ec6a0c",
+    "ios": {
+      "bundleIdentifier": "com.partsaur.app",
+      "supportsTablet": false,
+      "associatedDomains": ["applinks:partsaur.com"],
+      "infoPlist": {
+        "NSCameraUsageDescription": "Partsaur uses your camera to photograph part labels so it can fill in the listing for you.",
+        "NSPhotoLibraryUsageDescription": "Partsaur uses your photo library so you can add photos of your parts to a listing.",
+        "NSLocationWhenInUseUsageDescription": "Partsaur uses your location only when you tap \"Use my location\", to show parts near you.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.partsaur.app",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "backgroundColor": "#ec6a0c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/auth/confirm" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/listing/" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/part/" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/wanted" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/messages" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/shop/" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/r/" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/search" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/account" },
+            { "scheme": "https", "host": "partsaur.com", "pathPrefix": "/m/" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#ec6a0c"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Partsaur uses your camera to photograph part labels so it can fill in the listing for you.",
+          "photosPermission": "Partsaur uses your photo library so you can add photos of your parts to a listing.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#ec6a0c",
+          "defaultChannel": "default"
+        }
+      ]
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import "server-only";
+import { sendPush } from "@/lib/push";
 import { sendEmail, emailsSentSince } from "@/lib/email/send";
 import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -111,6 +112,11 @@ export async function runWantedMatching(wantedId: string) {
     if (!match) continue;
     const seller = await getPerson(m.seller_id);
     if (!seller?.wantedPings) continue;
+    await sendPush(seller.id, {
+      title: `Wanted: ${label}`,
+      body: `Someone ${milesText(m.miles)} away needs one ${when}. You have it listed — tap to answer.`,
+      url: `${SITE_URL}/wanted/${wantedId}`,
+    });
     const sent = await sendEmail({
       kind: "exact_match",
       to: seller.email,
@@ -144,6 +150,11 @@ export async function runWantedMatching(wantedId: string) {
     if (!seller?.wantedPings) continue;
     const match = await recordMatch({ wanted_id: wantedId, seller_id: m.seller_id, match_type: "likely", miles: m.miles });
     if (!match) continue;
+    await sendPush(seller.id, {
+      title: `Wanted: ${label}`,
+      body: `Someone ${milesText(m.miles)} away needs one ${when}. Have one on the shelf?`,
+      url: `${SITE_URL}/wanted/${wantedId}`,
+    });
     const sent = await sendEmail({
       kind: "likely_match",
       to: seller.email,
@@ -187,6 +198,11 @@ export async function runListingMatching(listingId: string) {
     if (!match) continue;
     const requester = await getPerson(w.requester_id);
     if (!requester) continue;
+    await sendPush(requester.id, {
+      title: `Just listed: ${label}`,
+      body: `${listing.title} — ${milesText(w.miles)} from you.`,
+      url: listingUrl,
+    });
     const sent = await sendEmail({
       kind: "new_listing",
       to: requester.email,
@@ -209,6 +225,7 @@ export async function runListingMatching(listingId: string) {
   const { data: alerts } = await admin.rpc("listing_alert_matches", { p_listing_id: listingId });
   for (const a of (alerts ?? []) as { alert_id: string; email: string; user_id: string | null; miles: number | null }[]) {
     const where = a.miles != null ? `, ${milesText(a.miles)} from you` : "";
+    await sendPush(a.user_id, { title: `Just listed: ${label}`, body: `${listing.title}${where}.`, url: listingUrl });
     const sent = await sendEmail({
       kind: "part_alert",
       to: a.email,
@@ -279,6 +296,11 @@ export async function respondHaveIt(token: string): Promise<HaveItResult> {
     .maybeSingle();
   const threadUrl = conv ? `${SITE_URL}/messages/${conv.id}` : `${SITE_URL}/wanted/${wanted.id}`;
 
+  await sendPush(requester.id, {
+    title: `${seller.name.split(" ")[0]} has ${label}`,
+    body: "Tap to message them and arrange pickup.",
+    url: threadUrl,
+  });
   await sendEmail({
     kind: "have_it",
     to: requester.email,
