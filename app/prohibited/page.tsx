@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DraftNote } from "@/components/draft-note";
 
 export const metadata: Metadata = {
   title: "Prohibited items",
@@ -21,7 +20,6 @@ const PROHIBITED = [
 export default function ProhibitedPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <DraftNote />
       <h1 className="text-3xl font-black sm:text-4xl">Prohibited items</h1>
       <p className="mt-3 text-lg text-muted-foreground">
         These can&apos;t be listed. Listings that break the rules get removed, and repeat offenders lose

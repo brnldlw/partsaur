@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DraftLegalPage } from "@/components/draft-legal-page";
+import { LegalPage } from "@/components/legal-page";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Terms of Service (Draft)",
-  robots: { index: false },
+  title: "Terms of Service",
+  description: "The rules for using Partsaur, operated by Ludlow Companies.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
-    <DraftLegalPage title="Terms of Service">
+    <LegalPage title="Terms of Service">
       <p>Last updated: December 7, 2026</p>
       <p>
-        Partsaur (&ldquo;we&rdquo;, &ldquo;us&rdquo;) runs partsaur.com and the Partsaur mobile app. Partsaur is a
+        Partsaur is operated by Ludlow Companies (&ldquo;Ludlow Companies,&rdquo; &ldquo;Partsaur,&rdquo;
+        &ldquo;we,&rdquo; &ldquo;us&rdquo;), which runs partsaur.com and the Partsaur mobile app. Partsaur is a
         marketplace that connects people who have trade parts with people who need them. By creating an
         account or using Partsaur, you agree to these Terms. If you don&apos;t agree, don&apos;t use Partsaur.
       </p>
@@ -46,7 +48,7 @@ export default function TermsPage() {
       </ul>
       <p>
         We have zero tolerance for objectionable content or abusive users. You can report any listing,
-        message, or user, and block anyone. We review reports, usually within 24 hours, and may remove
+        message, or user, and block anyone. We aim to review reports within 24 hours. We may remove
         content and suspend or ban accounts that break these Terms, with or without notice.
       </p>
 
@@ -78,8 +80,8 @@ export default function TermsPage() {
       <p>
         Buying, searching, messaging, and posting Wanted requests are free. Paid plans are billed monthly
         through Stripe on partsaur.com until you cancel. You can cancel any time from your Account page.
-        Cancellation stops future charges, and your plan stays on until the end of the period you already
-        paid for. Founding prices stay locked as long as your subscription stays active. If it ends, the
+        Cancellation stops future charges, and your plan stays on through the end of the month you
+        already paid for. Founding prices stay locked as long as your subscription stays active. If it ends, the
         Founding price ends too. An Urgent Wanted Boost is a one-time charge for 72 hours of extra
         reach. Except where the law requires otherwise, payments are non-refundable. We&apos;ll give at
         least 30 days&apos; notice before changing the price of an active subscription.
@@ -116,16 +118,23 @@ export default function TermsPage() {
         we don&apos;t have to.
       </p>
 
-      <h2>12. Changes</h2>
+      <h2>12. Governing law</h2>
+      <p>
+        These Terms are governed by the laws of the State of Indiana, without regard to its conflict-of-law
+        rules. Any dispute with Ludlow Companies about Partsaur will be handled in the state or federal
+        courts located in Indiana, and you and we consent to those courts&apos; jurisdiction.
+      </p>
+
+      <h2>13. Changes</h2>
       <p>
         We may update these Terms. If a change is significant, we&apos;ll tell you by email or in the app
         before it takes effect. Using Partsaur after that means you accept the new Terms.
       </p>
 
-      <h2>13. Contact</h2>
+      <h2>14. Contact</h2>
       <p>
         Questions: <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>
       </p>
-    </DraftLegalPage>
+    </LegalPage>
   );
 }

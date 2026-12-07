@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DraftNote } from "@/components/draft-note";
 
 export const metadata: Metadata = {
   title: "Condition standards",
@@ -44,7 +43,6 @@ const STANDARDS = [
 export default function ConditionsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <DraftNote />
       <h1 className="text-3xl font-black sm:text-4xl">Condition standards</h1>
       <p className="mt-3 text-lg text-muted-foreground">
         Pick the condition that honestly fits. When in doubt, pick the lower one — a buyer who gets

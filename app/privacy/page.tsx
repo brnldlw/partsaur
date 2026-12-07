@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DraftLegalPage } from "@/components/draft-legal-page";
+import { LegalPage } from "@/components/legal-page";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy (Draft)",
-  robots: { index: false },
+  title: "Privacy Policy",
+  description: "What Partsaur collects, how it's used, and how to delete it.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
-    <DraftLegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy">
       <p>Last updated: December 7, 2026</p>
       <p>
-        This policy explains what Partsaur collects on partsaur.com and in the Partsaur app, how we use
+        Partsaur is operated by Ludlow Companies (&ldquo;we,&rdquo; &ldquo;us&rdquo;). This policy explains what Partsaur collects on partsaur.com and in the Partsaur app, how we use
         it, who helps us run the service, and how to delete it. We don&apos;t sell your personal
         information, and we don&apos;t show third-party ads.
       </p>
@@ -132,6 +133,6 @@ export default function PrivacyPage() {
       <p>
         Privacy questions or requests: <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>
       </p>
-    </DraftLegalPage>
+    </LegalPage>
   );
 }
