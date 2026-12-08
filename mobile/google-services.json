@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "563598469183",
+    "project_id": "partsaur-app",
+    "storage_bucket": "partsaur-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563598469183:android:83c8a8aba95116c2deb08a",
+        "android_client_info": {
+          "package_name": "com.partsaur.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQxfXGMAkSwGVBnPZi6T66xPZiHGY6X4E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
